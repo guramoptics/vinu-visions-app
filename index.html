@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guram Business App — Guram Optics</title>
+  <meta name="theme-color" content="#0B2D59" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Guram Business" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+
+  <style>
+    :root {
+      --navy: #0B2D59;
+      --navy-dark: #071E3D;
+      --gold: #B8892D;
+      --gold-light: #E2CFA6;
+      --cream: #FBF8F1;
+      --cream-dark: #F3EBDC;
+      --white: #FFFFFF;
+      --text: #1E293B;
+      --muted: #64748B;
+      --border: #E2D9C8;
+      --success: #0F766E;
+      --danger: #B91C1C;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--cream); color: var(--text); min-height: 100vh; padding-bottom: 84px; }
+    .hidden { display: none !important; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 14px; border-radius: 10px; border: none; font-weight: 600;
+      font-size: 14px; cursor: pointer; transition: 0.15s;
+    }
+    .btn-primary { background: var(--navy); color: var(--white); }
+    .btn-primary:hover { background: var(--navy-dark); }
+    .btn-gold { background: var(--gold); color: var(--white); }
+    .btn-outline { background: var(--white); color: var(--navy); border: 1px solid var(--border); }
+    .btn-danger { background: #FEE2E2; color: var(--danger); }
+    .btn-success { background: #CCFBF1; color: var(--success); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    /* Auth Screen */
+    .auth-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: linear-gradient(160deg, var(--cream) 0%, var(--cream-dark) 100%); }
+    .auth-card { width: 100%; max-width: 420px; background: var(--white); border: 1px solid var(--gold-light); border-radius: 18px; padding: 26px 22px; box-shadow: 0 12px 30px rgba(11,45,89,0.08); }
+    .brand-logo { display: flex; flex-direction: column; align-items: center; margin-bottom: 18px; text-align: center; }
+    .brand-logo h1 { font-size: 20px; color: var(--navy); letter-spacing: 0.5px; margin-top: 8px; }
+    .brand-logo p { font-size: 12px; color: var(--gold); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+    .role-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--cream-dark); padding: 4px; border-radius: 10px; margin-bottom: 16px; }
+    .role-tab { padding: 8px; border: none; border-radius: 8px; background: transparent; font-weight: 600; font-size: 13px; color: var(--muted); cursor: pointer; }
+    .role-tab.active { background: var(--navy); color: var(--white); }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--navy); margin-bottom: 4px; }
+    .form-control { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; background: var(--white); color: var(--text); }
+    .form-control:focus { outline: none; border-color: var(--gold); }
+    .pw-wrap { position: relative; }
+    .pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; font-size: 12px; color: var(--navy); font-weight: 600; }
+    .alert { padding: 9px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
+    .alert-error { background: #FEE2E2; color: var(--danger); }
+    .alert-success { background: #CCFBF1; color: var(--success); }
+    .demo-box { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
+    .demo-box p { font-size: 11px; color: var(--muted); margin-bottom: 8px; font-weight: 600; text-transform: uppercase; }
+    .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .demo-btn { text-align: left; padding: 7px 9px; border: 1px solid var(--border); background: var(--cream); border-radius: 8px; cursor: pointer; font-size: 11px; color: var(--navy); }
+
+    /* Top Header */
+    .topbar { background: var(--navy); color: var(--white); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; border-bottom: 2px solid var(--gold); }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .topbar-title { font-size: 15px; font-weight: 700; line-height: 1.2; }
+    .topbar-sub { font-size: 11px; color: var(--gold-light); }
+    .topbar-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .sync-badge { font-size: 11px; padding: 5px 8px; border-radius: 20px; background: rgba(255,255,255,0.12); color: var(--gold-light); border: 1px solid rgba(226,207,166,0.35); cursor: pointer; }
+
+    /* Container & Cards */
+    .container { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .card { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(11,45,89,0.03); }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(4, 1fr); } }
+    .kpi { background: var(--white); border: 1px solid var(--gold-light); border-radius: 12px; padding: 12px; border-left: 4px solid var(--gold); }
+    .kpi-label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .kpi-val { font-size: 18px; font-weight: 800; color: var(--navy); margin-top: 4px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    @media (max-width: 520px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { background: var(--cream-dark); color: var(--navy); font-weight: 700; font-size: 12px; white-space: nowrap; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+    .badge-paid { background: #CCFBF1; color: var(--success); }
+    .badge-partial { background: #FEF3C7; color: #B45309; }
+    .badge-owner { background: #E0E7FF; color: var(--navy); }
+    .badge-emp { background: var(--cream-dark); color: var(--text); }
+    .badge-inactive { background: #FEE2E2; color: var(--danger); }
+
+    /* Bottom Navigation */
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--white); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px; z-index: 30; }
+    .nav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 11px; color: var(--muted); font-weight: 600; cursor: pointer; padding: 4px 8px; border-radius: 8px; }
+    .nav-btn.active { color: var(--navy); background: var(--cream-dark); }
+
+    /* Modal / Invoice Print */
+    .modal-bg { position: fixed; inset: 0; background: rgba(7,30,61,0.6); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 50; }
+    .modal-card { background: var(--white); width: 100%; max-width: 720px; max-height: 92vh; overflow-y: auto; border-radius: 14px; padding: 20px; }
+    .modal-card-sm { max-width: 460px; }
+    .inv-box { border: 1px solid var(--navy); padding: 16px; border-radius: 6px; background: #FFF; }
+    .inv-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--gold); padding-bottom: 10px; margin-bottom: 12px; gap: 10px; }
+    .inv-title { font-size: 18px; font-weight: 800; color: var(--navy); }
+    .inv-meta { font-size: 12px; text-align: right; line-height: 1.5; }
+    .inv-section { border: 1px solid #CBD5E1; border-radius: 6px; padding: 10px; margin-bottom: 10px; font-size: 12px; }
+    .inv-sec-head { font-weight: 700; color: var(--navy); margin-bottom: 6px; text-transform: uppercase; font-size: 11px; }
+    .video-preview { width: 100%; max-width: 320px; border-radius: 10px; border: 2px solid var(--gold); background: #000; display: block; margin-top: 8px; }
+    .clip-thumb { width: 96px; height: 64px; border-radius: 6px; border: 1px solid var(--gold); object-fit: cover; background: #000; }
+    .action-group { display: flex; gap: 4px; flex-wrap: wrap; }
+    .meta-box { background: var(--cream); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 12px; color: var(--navy); margin-bottom: 10px; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #invoiceModal, #invoiceModal * { visibility: visible; }
+      #invoiceModal { position: absolute; inset: 0; background: #FFF; padding: 0; }
+      .no-print { display: none !important; }
+      .modal-card { max-width: 100%; max-height: none; overflow: visible; box-shadow: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AUTH SCREEN -->
+  <div id="authScreen" class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand-logo">
+        <svg width="68" height="68" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="46" fill="#FBF8F1" stroke="#B8892D" stroke-width="4"/>
+          <circle cx="50" cy="50" r="40" fill="#0B2D59" stroke="#E2CFA6" stroke-width="1.5"/>
+          <text x="50" y="54" text-anchor="middle" fill="#E2CFA6" font-size="30" font-weight="800" font-family="Georgia, serif">GO</text>
+          <path d="M26 66 C38 74, 62 74, 74 66" stroke="#B8892D" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <h1>GURAM BUSINESS APP</h1>
+        <p>Guram Optics • Bengaluru</p>
+      </div>
+
+      <div class="role-tabs">
+        <button id="tabOwnerLogin" class="role-tab active" onclick="setLoginRole('owner')">Owner Login (2 Admins)</button>
+        <button id="tabEmpLogin" class="role-tab" onclick="setLoginRole('employee')">Employee Login</button>
+      </div>
+
+      <div id="loginError" class="alert alert-error hidden"></div>
+
+      <div class="form-group">
+        <label>Mobile Number (Username)</label>
+        <input type="tel" id="loginPhone" class="form-control" placeholder="e.g. 9241008571" />
+      </div>
+
+      <div class="form-group">
+        <label>Password / PIN</label>
+        <div class="pw-wrap">
+          <input type="password" id="loginPassword" class="form-control" placeholder="Enter password" />
+          <button type="button" class="pw-toggle" onclick="togglePw('loginPassword', this)">Show</button>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-block" onclick="handleLogin()">Sign In</button>
+
+      <div class="demo-box">
+        <p>Quick Fill Login</p>
+        <div class="demo-grid">
+          <button class="demo-btn" onclick="quickFill('owner','9241008571','0857112345')"><strong>Dr. G.N. Patil</strong><br/>Owner • 9241008571</button>
+          <button class="demo-btn" onclick="quickFill('owner','9886030311','3031112345')"><strong>Suresh</strong><br/>Owner • 9886030311</button>
+          <button class="demo-btn" onclick="quickFill('employee','9611160251','1234')" style="grid-column: span 2;"><strong>Dhanalakshmi</strong><br/>Staff • 9611160251</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <svg width="34" height="34" viewBox="0 0 100 100" fill="none">
+          <circle cx="50" cy="50" r="46" fill="#0B2D59" stroke="#B8892D" stroke-width="5"/>
+          <text x="50" y="59" text-anchor="middle" fill="#E2CFA6" font-size="34" font-weight="800" font-family="Georgia, serif">GO</text>
+        </svg>
+        <div>
+          <div class="topbar-title">GURAM BUSINESS APP</div>
+          <div class="topbar-sub" id="userGreeting">Guram Optics</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button id="syncBadge" class="sync-badge" onclick="syncFromCloud(true)">Sync Now</button>
+        <button class="btn btn-gold btn-sm" onclick="logout()">Log Out</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- DASHBOARD -->
+      <section id="view-dashboard">
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">Total Sales</div><div class="kpi-val" id="kpiSales">₹0</div></div>
+          <div class="kpi"><div class="kpi-label">Prescriptions</div><div class="kpi-val" id="kpiRx">0</div></div>
+          <div class="kpi"><div class="kpi-label">Balance Due</div><div class="kpi-val" id="kpiDue">₹0</div></div>
+          <div class="kpi"><div class="kpi-label">Attendance Logs</div><div class="kpi-val" id="kpiAtt">0</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Recent Bills & Invoices</span>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-outline btn-sm" onclick="switchTab('rx')">+ New Rx</button>
+              <button class="btn btn-primary btn-sm" onclick="switchTab('billing')">+ New Bill</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Bill No</th><th>Customer</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="recentBillsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ATTENDANCE (LOGIN & LOGOUT WITH DATE, TIME, LOCATION & VIDEO) -->
+      <section id="view-attendance" class="hidden">
+        <div class="card">
+          <div class="card-title"><span>Shift Login & Logout Verification (Date, Time, GPS & Video)</span></div>
+          <div id="attMsg" class="alert alert-success hidden"></div>
+
+          <div class="meta-box" id="liveShiftMeta">
+            <div><strong>Live Date & Time:</strong> <span id="liveClock">--</span></div>
+            <div><strong>GPS Location:</strong> <span id="gpsStatus">Not captured yet</span></div>
+            <div><strong>Video Clip Status:</strong> <span id="videoClipStatus">No clip recorded yet</span></div>
+          </div>
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+            <button class="btn btn-outline btn-sm" onclick="getGpsLocation()">📍 Capture GPS Location</button>
+            <button class="btn btn-outline btn-sm" onclick="startCamera()">🎥 Open Front Camera</button>
+            <button class="btn btn-gold btn-sm" id="btnRecordClip" onclick="recordShiftVideoClip()">⏺ Record 3s Selfie Video</button>
+            <button class="btn btn-outline btn-sm" onclick="stopCamera()">Stop Camera</button>
+          </div>
+
+          <div class="row-2" style="align-items:start;">
+            <div>
+              <div style="font-size:12px; font-weight:700; color:var(--navy);">Live Camera Preview</div>
+              <video id="cameraVideo" class="video-preview hidden" autoplay playsinline muted></video>
+            </div>
+            <div>
+              <div style="font-size:12px; font-weight:700; color:var(--navy);">Recorded Video Clip Playback</div>
+              <video id="recordedPlayback" class="video-preview hidden" controls playsinline></video>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; margin-top:14px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="submitShiftEvent('Login (Punch In)')">✅ Login with Date, Time, GPS & Video</button>
+            <button class="btn btn-danger" onclick="submitShiftEvent('Logout (Punch Out)')">🚪 Logout with Date, Time, GPS & Video</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Login & Logout Attendance History</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Staff</th><th>Event</th><th>Date & Time</th><th>GPS Location</th><th>Video Clip</th></tr></thead>
+              <tbody id="attBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRESCRIPTIONS (Rx) -->
+      <section id="view-rx" class="hidden">
+        <div class="card">
+          <div class="card-title"><span>Add Eye Prescription (Rx)</span></div>
+          <div id="rxMsg" class="alert alert-success hidden"></div>
+          <div class="row-2">
+            <div class="form-group"><label>Customer Name</label><input id="rxName" class="form-control" placeholder="Full Name" /></div>
+            <div class="form-group"><label>Mobile Number</label><input id="rxPhone" class="form-control" type="tel" placeholder="10-digit mobile" /></div>
+          </div>
+          <div class="form-group"><label>Address</label><input id="rxAddress" class="form-control" placeholder="Customer Address" /></div>
+
+          <p style="font-size:12px; font-weight:700; color:var(--navy); margin:8px 0 6px;">Right Eye (O.D.)</p>
+          <div class="row-3">
+            <div class="form-group"><label>SPH</label><input id="odSph" class="form-control" placeholder="-1.50" /></div>
+            <div class="form-group"><label>CYL</label><input id="odCyl" class="form-control" placeholder="-0.50" /></div>
+            <div class="form-group"><label>AXIS</label><input id="odAxis" class="form-control" placeholder="90°" /></div>
+          </div>
+          <div class="row-2">
+            <div class="form-group"><label>ADD</label><input id="odAdd" class="form-control" placeholder="+2.00" /></div>
+            <div class="form-group"><label>P.D. (mm)</label><input id="odPd" class="form-control" placeholder="32.0" /></div>
+          </div>
+
+          <p style="font-size:12px; font-weight:700; color:var(--navy); margin:8px 0 6px;">Left Eye (O.S.)</p>
+          <div class="row-3">
+            <div class="form-group"><label>SPH</label><input id="osSph" class="form-control" placeholder="-1.25" /></div>
+            <div class="form-group"><label>CYL</label><input id="osCyl" class="form-control" placeholder="-0.75" /></div>
+            <div class="form-group"><label>AXIS</label><input id="osAxis" class="form-control" placeholder="85°" /></div>
+          </div>
+          <div class="row-2">
+            <div class="form-group"><label>ADD</label><input id="osAdd" class="form-control" placeholder="+2.00" /></div>
+            <div class="form-group"><label>P.D. (mm)</label><input id="osPd" class="form-control" placeholder="31.5" /></div>
+          </div>
+
+          <div class="row-2">
+            <div class="form-group"><label>Lens Type</label><input id="rxLens" class="form-control" placeholder="Progressive Blue Cut" /></div>
+            <div class="form-group"><label>Frame Details</label><input id="rxFrame" class="form-control" placeholder="Frame Brand / Model" /></div>
+          </div>
+          <div class="form-group"><label>Doctor / Optometrist</label><input id="rxDoctor" class="form-control" value="Dr. G.N. Patil" /></div>
+          <button class="btn btn-primary btn-block" onclick="saveRx()">Save Prescription</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Saved Prescriptions Directory</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Customer</th><th>Phone</th><th>OD (R)</th><th>OS (L)</th><th>Lens</th><th>Doctor</th></tr></thead>
+              <tbody id="rxBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- BILLING -->
+      <section id="view-billing" class="hidden">
+        <div class="card">
+          <div class="card-title"><span>Create GST Bill / Tax Invoice</span></div>
+          <div id="billMsg" class="alert alert-success hidden"></div>
+          <div class="row-2">
+            <div class="form-group"><label>Customer Name</label><input id="bName" class="form-control" placeholder="Customer Name" /></div>
+            <div class="form-group"><label>Contact Number</label><input id="bPhone" class="form-control" type="tel" placeholder="Mobile Number" /></div>
+          </div>
+          <div class="row-2">
+            <div class="form-group"><label>Address</label><input id="bAddress" class="form-control" placeholder="Customer Address" /></div>
+            <div class="form-group"><label>Order Due Date</label><input id="bDueDate" class="form-control" type="date" /></div>
+          </div>
+          <div class="form-group"><label>Frame / Lens Item Description</label><input id="bItem" class="form-control" placeholder="e.g. Titanium Frame + Blue Cut Lenses" /></div>
+          <div class="row-3">
+            <div class="form-group"><label>Rate (₹)</label><input id="bRate" class="form-control" type="number" value="2500" /></div>
+            <div class="form-group"><label>Discount (₹)</label><input id="bDisc" class="form-control" type="number" value="0" /></div>
+            <div class="form-group"><label>GST (%)</label><input id="bGst" class="form-control" type="number" value="12" /></div>
+          </div>
+          <div class="row-2">
+            <div class="form-group"><label>Advance Paid (₹)</label><input id="bAdvance" class="form-control" type="number" value="1000" /></div>
+            <div class="form-group">
+              <label>Payment Mode</label>
+              <select id="bMode" class="form-control">
+                <option>UPI / GPay</option>
+                <option>Cash</option>
+                <option>Card</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-block" onclick="createBill()">Generate & Save Bill</button>
+        </div>
+      </section>
+
+      <!-- STAFF CONTROL (OWNERS ONLY) -->
+      <section id="view-staff" class="hidden">
+        <div class="card">
+          <div class="card-title"><span>Add New Employee (Owner Only)</span></div>
+          <div id="staffMsg" class="alert alert-success hidden"></div>
+          <div class="row-3">
+            <div class="form-group"><label>Employee Name</label><input id="empName" class="form-control" placeholder="Name" /></div>
+            <div class="form-group"><label>Mobile Number</label><input id="empPhone" class="form-control" type="tel" placeholder="10-digit" /></div>
+            <div class="form-group"><label>Password / PIN</label><input id="empPass" class="form-control" placeholder="e.g. 4321" /></div>
+          </div>
+          <button class="btn btn-primary" onclick="addEmployee()">+ Add Employee</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Users & Staff Directory</span>
+            <button class="btn btn-outline btn-sm" onclick="toggleStaffPasswords()" id="togglePwDirBtn">Show Passwords</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Name</th><th>Mobile</th><th>Role</th><th>Password</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="staffBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><span>📊</span>Dashboard</button>
+      <button class="nav-btn" data-tab="attendance" onclick="switchTab('attendance')"><span>📍</span>Attendance</button>
+      <button class="nav-btn" data-tab="rx" onclick="switchTab('rx')"><span>👓</span>Prescriptions</button>
+      <button class="nav-btn" data-tab="billing" onclick="switchTab('billing')"><span>🧾</span>Billing</button>
+      <button class="nav-btn hidden" id="navStaff" data-tab="staff" onclick="switchTab('staff')"><span>👥</span>Staff</button>
+    </nav>
+  </div>
+
+  <!-- EDIT EMPLOYEE MODAL -->
+  <div id="editEmpModal" class="modal-bg hidden">
+    <div class="modal-card modal-card-sm">
+      <div class="card-title">
+        <span>Edit Employee Details</span>
+        <button class="btn btn-outline btn-sm" onclick="closeEditEmp()">Close</button>
+      </div>
+      <input type="hidden" id="editEmpId" />
+      <div class="form-group"><label>Employee Name</label><input id="editEmpName" class="form-control" /></div>
+      <div class="form-group"><label>Mobile Number (Login ID)</label><input id="editEmpPhone" class="form-control" type="tel" /></div>
+      <div class="form-group"><label>Password / PIN</label><input id="editEmpPass" class="form-control" /></div>
+      <div class="form-group">
+        <label>Account Status</label>
+        <select id="editEmpActive" class="form-control">
+          <option value="true">Active (Can Login)</option>
+          <option value="false">Inactive (Blocked)</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+        <button class="btn btn-outline" onclick="closeEditEmp()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveEditEmp()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIDEO CLIP PREVIEW MODAL -->
+  <div id="clipModal" class="modal-bg hidden">
+    <div class="modal-card modal-card-sm">
+      <div class="card-title">
+        <span id="clipModalTitle">Attendance Video Clip</span>
+        <button class="btn btn-outline btn-sm" onclick="closeClipModal()">Close</button>
+      </div>
+      <div id="clipModalMeta" class="meta-box"></div>
+      <video id="modalClipVideo" class="video-preview" style="max-width:100%;" controls autoplay playsinline></video>
+    </div>
+  </div>
+
+  <!-- INVOICE MODAL -->
+  <div id="invoiceModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <div class="no-print" style="display:flex; justify-content:space-between; margin-bottom:12px;">
+        <strong style="color:var(--navy);">Invoice Preview</strong>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-gold btn-sm" onclick="window.print()">Print / PDF</button>
+          <button class="btn btn-primary btn-sm" onclick="shareWhatsApp()">WhatsApp</button>
+          <button class="btn btn-outline btn-sm" onclick="closeInvoice()">Close</button>
+        </div>
+      </div>
+      <div id="invoiceContent" class="inv-box"></div>
+    </div>
+  </div>
+
+  <script>
+    const CLOUD_SYNC_URL = "https://script.google.com/macros/s/AKfycby1e9bRMZJJjhFTG8rfjuLiV9PobgxjcXY3XQF61hPA3luSUbXBK-RebucFjYRTv1xsIw/exec";
+
+    const DEFAULT_USERS = [
+      { id: "OWN-1", name: "Dr. G.N. Patil", phone: "9241008571", password: "0857112345", role: "owner", active: true },
+      { id: "OWN-2", name: "Suresh", phone: "9886030311", password: "3031112345", role: "owner", active: true },
+      { id: "EMP-1", name: "Dhanalakshmi", phone: "9611160251", password: "1234", role: "employee", active: true }
+    ];
+
+    const DEFAULT_BILLS = [
+      { billNo: "GUR-2026-00482", dateTime: "26-Dec-2026, 11:32 AM", dueDate: "28-Dec-2026", customerName: "Gurpreet Singh", phone: "9812345678", address: "BSK 6th Stage, Bengaluru", billedBy: "Rajesh K.", itemsJson: "Titan Rimless Frame + Crizal Progressive Blue-Cut", subtotal: 6999, discount: 924.9, gst: 863.84, grandTotal: 6938, advance: 3000, balanceDue: 3938, paymentMode: "UPI / GPay", status: "Partially Paid" },
+      { billNo: "GUR-2026-00483", dateTime: "26-Dec-2026, 12:05 PM", dueDate: "27-Dec-2026", customerName: "Ananya Rao", phone: "9845011223", address: "Chikkegowdanapalya, Bengaluru", billedBy: "Priya M.", itemsJson: "Acetate Round Frame + Anti-Glare Single Vision", subtotal: 2400, discount: 200, gst: 264, grandTotal: 2464, advance: 2464, balanceDue: 0, paymentMode: "Cash", status: "Paid" },
+      { billNo: "GUR-2026-00484", dateTime: "26-Dec-2026, 12:30 PM", dueDate: "29-Dec-2026", customerName: "Kiran Kumar", phone: "9900122334", address: "Banashankari, Bengaluru", billedBy: "Suresh", itemsJson: "Photochromic Bifocal Lenses + Metal Frame", subtotal: 4200, discount: 200, gst: 480, grandTotal: 4480, advance: 2000, balanceDue: 2480, paymentMode: "UPI / GPay", status: "Partially Paid" }
+    ];
+
+    let state = {
+      users: [], attendance: [], prescriptions: [], bills: [],
+      currentUser: null, loginRole: "owner", activeBill: null,
+      lastGps: "Not captured", videoStream: null, recordedClipUrl: null,
+      recordedClipLabel: "No clip recorded yet", showPasswords: false
+    };
+
+    const clipStore = {}; // in-memory blob URLs per attendance id
+
+    function startClock() {
+      const tick = () => {
+        const el = document.getElementById("liveClock");
+        if (el) el.textContent = new Date().toLocaleString("en-IN");
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    function loadLocal() {
+      try {
+        state.users = JSON.parse(localStorage.getItem("guram_users_v4")) || DEFAULT_USERS;
+        state.attendance = JSON.parse(localStorage.getItem("guram_attendance")) || [];
+        state.prescriptions = JSON.parse(localStorage.getItem("guram_rx")) || [];
+        state.bills = JSON.parse(localStorage.getItem("guram_bills")) || DEFAULT_BILLS;
+      } catch (e) {
+        state.users = [...DEFAULT_USERS];
+        state.bills = [...DEFAULT_BILLS];
+      }
+      DEFAULT_USERS.slice(0, 2).forEach(owner => {
+        const idx = state.users.findIndex(u => u.id === owner.id);
+        if (idx >= 0) state.users[idx] = { ...owner };
+        else state.users.unshift({ ...owner });
+      });
+      saveLocal();
+    }
+
+    function saveLocal() {
+      try {
+        localStorage.setItem("guram_users_v4", JSON.stringify(state.users));
+        localStorage.setItem("guram_attendance", JSON.stringify(state.attendance));
+        localStorage.setItem("guram_rx", JSON.stringify(state.prescriptions));
+        localStorage.setItem("guram_bills", JSON.stringify(state.bills));
+      } catch (e) {}
+    }
+
+    async function syncFromCloud(showAlert = false) {
+      const badge = document.getElementById("syncBadge");
+      badge.textContent = "Syncing...";
+      try {
+        const res = await fetch(CLOUD_SYNC_URL);
+        const data = await res.json();
+        if (data && Array.isArray(data.users) && data.users.length > 0) {
+          state.users = data.users.map(u => ({
+            ...u,
+            phone: String(u.phone).trim(),
+            password: String(u.password).trim(),
+            active: String(u.active).toLowerCase() !== "false"
+          }));
+        }
+        if (data && Array.isArray(data.attendance)) state.attendance = data.attendance;
+        if (data && Array.isArray(data.prescriptions)) state.prescriptions = data.prescriptions;
+        if (data && Array.isArray(data.bills) && data.bills.length > 0) state.bills = data.bills;
+        saveLocal();
+        renderAll();
+        badge.textContent = "☁ Cloud Synced";
+        if (showAlert) alert("Synced successfully with Google Sheets!");
+      } catch (err) {
+        badge.textContent = "Offline (Local)";
+      }
+    }
+
+    async function pushToCloud(sheetName, row, action = "append") {
+      try {
+        await fetch(CLOUD_SYNC_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action, sheetName, row })
+        });
+        document.getElementById("syncBadge").textContent = "☁ Saved";
+      } catch (e) {
+        document.getElementById("syncBadge").textContent = "Saved Locally";
+      }
+    }
+
+    function setLoginRole(role) {
+      state.loginRole = role;
+      document.getElementById("tabOwnerLogin").classList.toggle("active", role === "owner");
+      document.getElementById("tabEmpLogin").classList.toggle("active", role === "employee");
+      document.getElementById("loginError").classList.add("hidden");
+    }
+
+    function quickFill(role, phone, pass) {
+      setLoginRole(role);
+      document.getElementById("loginPhone").value = phone;
+      document.getElementById("loginPassword").value = pass;
+    }
+
+    function togglePw(id, btn) {
+      const el = document.getElementById(id);
+      if (el.type === "password") { el.type = "text"; btn.textContent = "Hide"; }
+      else { el.type = "password"; btn.textContent = "Show"; }
+    }
+
+    function handleLogin() {
+      const phone = document.getElementById("loginPhone").value.trim();
+      const pass = document.getElementById("loginPassword").value.trim();
+      const err = document.getElementById("loginError");
+      const user = state.users.find(u =>
+        String(u.phone).trim() === phone &&
+        String(u.password).trim() === pass &&
+        u.role === state.loginRole &&
+        u.active !== false
+      );
+      if (!user) {
+        err.textContent = "Invalid mobile number, password, role tab, or account deactivated.";
+        err.classList.remove("hidden");
+        return;
+      }
+      err.classList.add("hidden");
+      state.currentUser = user;
+      document.getElementById("authScreen").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      document.getElementById("userGreeting").textContent = `${user.name} (${user.role.toUpperCase()})`;
+      document.getElementById("navStaff").classList.toggle("hidden", user.role !== "owner");
+      renderAll();
+      syncFromCloud(false);
+    }
+
+    function logout() {
+      stopCamera();
+      state.currentUser = null;
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("authScreen").classList.remove("hidden");
+    }
+
+    function switchTab(tab) {
+      ["dashboard", "attendance", "rx", "billing", "staff"].forEach(t => {
+        const el = document.getElementById("view-" + t);
+        if (el) el.classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+    }
+
+    function getGpsLocation() {
+      const out = document.getElementById("gpsStatus");
+      if (!navigator.geolocation) { out.textContent = "GPS not supported on this device"; return; }
+      out.textContent = "Fetching GPS...";
+      navigator.geolocation.getCurrentPosition(pos => {
+        state.lastGps = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+        out.textContent = state.lastGps;
+      }, () => {
+        state.lastGps = "GPS permission denied";
+        out.textContent = state.lastGps;
+      });
+    }
+
+    async function startCamera() {
+      const video = document.getElementById("cameraVideo");
+      try {
+        state.videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: true });
+        video.srcObject = state.videoStream;
+        video.classList.remove("hidden");
+      } catch (e) {
+        try {
+          state.videoStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+          video.srcObject = state.videoStream;
+          video.classList.remove("hidden");
+        } catch (err) {
+          alert("Camera permission blocked or unavailable on this device.");
+        }
+      }
+    }
+
+    function stopCamera() {
+      if (state.videoStream) {
+        state.videoStream.getTracks().forEach(t => t.stop());
+        state.videoStream = null;
+      }
+      const video = document.getElementById("cameraVideo");
+      if (video) video.classList.add("hidden");
+    }
+
+    async function recordShiftVideoClip() {
+      if (!state.videoStream) await startCamera();
+      if (!state.videoStream || typeof MediaRecorder === "undefined") {
+        alert("Video recording is not supported in this browser/WebView.");
+        return;
+      }
+      const statusEl = document.getElementById("videoClipStatus");
+      const btn = document.getElementById("btnRecordClip");
+      btn.disabled = true;
+      statusEl.textContent = "Recording 3s selfie clip...";
+      const chunks = [];
+      const recorder = new MediaRecorder(state.videoStream);
+      recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: recorder.mimeType || "video/webm" });
+        const url = URL.createObjectURL(blob);
+        state.recordedClipUrl = url;
+        state.recordedClipLabel = `Clip recorded (${Math.max(1, Math.round(blob.size / 1024))} KB)`;
+        statusEl.textContent = state.recordedClipLabel;
+        const pb = document.getElementById("recordedPlayback");
+        pb.src = url;
+        pb.classList.remove("hidden");
+        btn.disabled = false;
+      };
+      recorder.start();
+      setTimeout(() => { if (recorder.state !== "inactive") recorder.stop(); }, 3000);
+    }
+
+    function submitShiftEvent(eventType) {
+      const now = new Date();
+      const id = "ATT-" + Date.now();
+      if (state.recordedClipUrl) clipStore[id] = state.recordedClipUrl;
+      const row = {
+        id,
+        userName: state.currentUser.name,
+        phone: state.currentUser.phone,
+        type: eventType,
+        dateTime: now.toLocaleString("en-IN"),
+        location: state.lastGps,
+        videoStatus: state.recordedClipUrl ? "Clip Ready" : (state.videoStream ? "Live Camera Only" : "No Video"),
+        createdAt: now.toISOString()
+      };
+      state.attendance.unshift(row);
+      saveLocal();
+      pushToCloud("Attendance", row);
+      renderAll();
+      const msg = document.getElementById("attMsg");
+      msg.textContent = `${eventType} saved — ${row.dateTime} | GPS: ${row.location} | Video: ${row.videoStatus}`;
+      msg.classList.remove("hidden");
+    }
+
+    function viewAttendanceClip(id) {
+      const url = clipStore[id];
+      const rec = state.attendance.find(a => a.id === id);
+      if (!url) {
+        alert("Video clip is only kept in active session memory on the recording device (Google Sheets stores the text status).");
+        return;
+      }
+      document.getElementById("clipModalTitle").textContent = `${rec ? rec.type : "Shift"} Video — ${rec ? rec.userName : ""}`;
+      document.getElementById("clipModalMeta").innerHTML = `<strong>Date & Time:</strong> ${rec.dateTime}<br/><strong>GPS:</strong> ${rec.location}`;
+      const v = document.getElementById("modalClipVideo");
+      v.src = url;
+      document.getElementById("clipModal").classList.remove("hidden");
+    }
+
+    function closeClipModal() {
+      const v = document.getElementById("modalClipVideo");
+      v.pause();
+      document.getElementById("clipModal").classList.add("hidden");
+    }
+
+    function saveRx() {
+      const row = {
+        id: "RX-" + Date.now(),
+        customerName: document.getElementById("rxName").value.trim() || "Walk-in",
+        phone: document.getElementById("rxPhone").value.trim(),
+        address: document.getElementById("rxAddress").value.trim(),
+        odSph: document.getElementById("odSph").value.trim(),
+        odCyl: document.getElementById("odCyl").value.trim(),
+        odAxis: document.getElementById("odAxis").value.trim(),
+        odAdd: document.getElementById("odAdd").value.trim(),
+        odPd: document.getElementById("odPd").value.trim(),
+        osSph: document.getElementById("osSph").value.trim(),
+        osCyl: document.getElementById("osCyl").value.trim(),
+        osAxis: document.getElementById("osAxis").value.trim(),
+        osAdd: document.getElementById("osAdd").value.trim(),
+        osPd: document.getElementById("osPd").value.trim(),
+        lensType: document.getElementById("rxLens").value.trim() || "Standard",
+        frameDetails: document.getElementById("rxFrame").value.trim(),
+        doctor: document.getElementById("rxDoctor").value.trim() || "Dr. G.N. Patil",
+        createdAt: new Date().toISOString()
+      };
+      state.prescriptions.unshift(row);
+      saveLocal();
+      pushToCloud("Prescriptions", row);
+      renderAll();
+      const msg = document.getElementById("rxMsg");
+      msg.textContent = `Prescription saved for ${row.customerName}`;
+      msg.classList.remove("hidden");
+    }
+
+    function createBill() {
+      const rate = Number(document.getElementById("bRate").value) || 0;
+      const disc = Number(document.getElementById("bDisc").value) || 0;
+      const gstRate = Number(document.getElementById("bGst").value) || 0;
+      const advance = Number(document.getElementById("bAdvance").value) || 0;
+      const taxable = Math.max(0, rate - disc);
+      const gst = Number((taxable * gstRate / 100).toFixed(2));
+      const grandTotal = Math.round(taxable + gst);
+      const balanceDue = Math.max(0, grandTotal - advance);
+      const billNo = `GUR-2026-${String(485 + state.bills.length).padStart(5, "0")}`;
+
+      const row = {
+        billNo,
+        dateTime: new Date().toLocaleString("en-IN"),
+        dueDate: document.getElementById("bDueDate").value || "Within 2 days",
+        customerName: document.getElementById("bName").value.trim() || "Walk-in Customer",
+        phone: document.getElementById("bPhone").value.trim(),
+        address: document.getElementById("bAddress").value.trim() || "Bengaluru",
+        billedBy: state.currentUser ? state.currentUser.name : "Staff",
+        itemsJson: document.getElementById("bItem").value.trim() || "Optical Frame & Lenses",
+        subtotal: rate,
+        discount: disc,
+        gst,
+        grandTotal,
+        advance,
+        balanceDue,
+        paymentMode: document.getElementById("bMode").value,
+        status: balanceDue === 0 ? "Paid" : "Partially Paid"
+      };
+      state.bills.unshift(row);
+      saveLocal();
+      pushToCloud("Bills", row);
+      renderAll();
+      const msg = document.getElementById("billMsg");
+      msg.textContent = `Bill ${billNo} generated (₹${grandTotal})`;
+      msg.classList.remove("hidden");
+      openInvoice(row.billNo);
+    }
+
+    function openInvoice(billNo) {
+      const b = state.bills.find(x => x.billNo === billNo);
+      if (!b) return;
+      state.activeBill = b;
+      const cgst = (Number(b.gst) / 2).toFixed(2);
+      document.getElementById("invoiceContent").innerHTML = `
+        <div class="inv-head">
+          <div>
+            <div class="inv-title">GURAM OPTICS</div>
+            <div style="font-size:11px; color:var(--gold); font-weight:700;">See Better Live Brighter</div>
+            <div style="font-size:11px; color:#334155; margin-top:4px;">No 34/165, Chikkegowdanapalya, BSK 6th Stage,<br/>4th Block, Near RV College of Architecture,<br/>Bengaluru - 560062 | Ph: 9241008571 / 9886030311</div>
+          </div>
+          <div class="inv-meta">
+            <strong style="color:var(--navy);">TAX INVOICE / CASH BILL</strong><br/>
+            Invoice No: <strong>${b.billNo}</strong><br/>
+            Date: ${b.dateTime}<br/>
+            Due Date: ${b.dueDate}<br/>
+            Billed By: ${b.billedBy}
+          </div>
+        </div>
+        <div class="inv-section">
+          <div class="inv-sec-head">Customer Details</div>
+          <strong>${b.customerName}</strong> | Ph: ${b.phone || "-"}<br/>
+          Address: ${b.address || "-"}
+        </div>
+        <div class="inv-section">
+          <div class="inv-sec-head">Itemized Billing</div>
+          <p><strong>${b.itemsJson}</strong></p>
+          <div style="margin-top:8px; display:grid; grid-template-columns:1fr 1fr; gap:4px;">
+            <div>Subtotal: ₹${b.subtotal}</div>
+            <div>Discount: ₹${b.discount}</div>
+            <div>CGST: ₹${cgst}</div>
+            <div>SGST: ₹${cgst}</div>
+            <div><strong>Grand Total: ₹${b.grandTotal}</strong></div>
+            <div><strong>Advance Paid: ₹${b.advance}</strong></div>
+            <div>Payment Mode: ${b.paymentMode}</div>
+            <div><strong style="color:${b.balanceDue > 0 ? '#B45309' : '#0F766E'};">Balance Due: ₹${b.balanceDue}</strong></div>
+          </div>
+        </div>
+        <div style="font-size:11px; color:#475569; margin-top:8px;">
+          <strong>Terms & Conditions:</strong> 50% advance required on custom lenses. Goods once fitted cannot be returned.
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-top:26px; font-size:11px;">
+          <span>Authorized Signatory</span>
+          <span>Customer Signature</span>
+        </div>
+      `;
+      document.getElementById("invoiceModal").classList.remove("hidden");
+    }
+
+    function closeInvoice() { document.getElementById("invoiceModal").classList.add("hidden"); }
+
+    function shareWhatsApp() {
+      const b = state.activeBill;
+      if (!b) return;
+      const text = `GURAM OPTICS - Bill ${b.billNo}%0ACustomer: ${b.customerName}%0AItem: ${b.itemsJson}%0AGrand Total: ₹${b.grandTotal}%0AAdvance Paid: ₹${b.advance}%0ABalance Due: ₹${b.balanceDue}%0AThank you for visiting Guram Optics!`;
+      window.open(`https://wa.me/91${String(b.phone).replace(/\D/g, "")}?text=${text}`, "_blank");
+    }
+
+    /* STAFF MANAGEMENT */
+    function toggleStaffPasswords() {
+      state.showPasswords = !state.showPasswords;
+      document.getElementById("togglePwDirBtn").textContent = state.showPasswords ? "Hide Passwords" : "Show Passwords";
+      renderAll();
+    }
+
+    function addEmployee() {
+      const name = document.getElementById("empName").value.trim();
+      const phone = document.getElementById("empPhone").value.trim();
+      const password = document.getElementById("empPass").value.trim();
+      if (!name || !phone || !password) { alert("Please fill name, mobile, and password."); return; }
+      if (state.users.some(u => String(u.phone).trim() === phone)) { alert("An account with this mobile number already exists."); return; }
+      const row = { id: "EMP-" + Date.now(), name, phone, password, role: "employee", active: true };
+      state.users.push(row);
+      saveLocal();
+      pushToCloud("Users", row);
+      document.getElementById("empName").value = "";
+      document.getElementById("empPhone").value = "";
+      document.getElementById("empPass").value = "";
+      const msg = document.getElementById("staffMsg");
+      msg.textContent = `Added employee: ${name} (${phone})`;
+      msg.classList.remove("hidden");
+      renderAll();
+    }
+
+    function openEditEmp(id) {
+      const u = state.users.find(x => x.id === id);
+      if (!u) return;
+      document.getElementById("editEmpId").value = u.id;
+      document.getElementById("editEmpName").value = u.name;
+      document.getElementById("editEmpPhone").value = u.phone;
+      document.getElementById("editEmpPass").value = u.password;
+      document.getElementById("editEmpActive").value = String(u.active !== false);
+      document.getElementById("editEmpModal").classList.remove("hidden");
+    }
+
+    function closeEditEmp() { document.getElementById("editEmpModal").classList.add("hidden"); }
+
+    function saveEditEmp() {
+      const id = document.getElementById("editEmpId").value;
+      const name = document.getElementById("editEmpName").value.trim();
+      const phone = document.getElementById("editEmpPhone").value.trim();
+      const password = document.getElementById("editEmpPass").value.trim();
+      const active = document.getElementById("editEmpActive").value === "true";
+      if (!name || !phone || !password) { alert("Name, mobile, and password cannot be empty."); return; }
+      const idx = state.users.findIndex(u => u.id === id);
+      if (idx === -1) return;
+      state.users[idx] = { ...state.users[idx], name, phone, password, active };
+      saveLocal();
+      pushToCloud("Users", state.users[idx]);
+      closeEditEmp();
+      const msg = document.getElementById("staffMsg");
+      msg.textContent = `Updated details for ${name}`;
+      msg.classList.remove("hidden");
+      renderAll();
+    }
+
+    function toggleEmpStatus(id) {
+      const idx = state.users.findIndex(u => u.id === id);
+      if (idx === -1) return;
+      state.users[idx].active = !(state.users[idx].active !== false);
+      saveLocal();
+      renderAll();
+    }
+
+    function removeEmployee(id) {
+      const u = state.users.find(x => x.id === id);
+      if (!u || !confirm(`Remove employee "${u.name}"?`)) return;
+      state.users = state.users.filter(x => x.id !== id);
+      saveLocal();
+      renderAll();
+    }
+
+    function renderAll() {
+      const totalSales = state.bills.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
+      const totalDue = state.bills.reduce((s, b) => s + Number(b.balanceDue || 0), 0);
+      document.getElementById("kpiSales").textContent = "₹" + totalSales.toLocaleString("en-IN");
+      document.getElementById("kpiRx").textContent = state.prescriptions.length;
+      document.getElementById("kpiDue").textContent = "₹" + totalDue.toLocaleString("en-IN");
+      document.getElementById("kpiAtt").textContent = state.attendance.length;
+
+      document.getElementById("recentBillsBody").innerHTML = state.bills.map(b => `
+        <tr>
+          <td><strong>${b.billNo}</strong></td>
+          <td>${b.customerName}</td>
+          <td>₹${b.grandTotal}</td>
+          <td><span class="badge ${b.balanceDue > 0 ? 'badge-partial' : 'badge-paid'}">${b.status}</span></td>
+          <td><button class="btn btn-outline btn-sm" onclick="openInvoice('${b.billNo}')">View</button></td>
+        </tr>
+      `).join("");
+
+      document.getElementById("attBody").innerHTML = state.attendance.map(a => `
+        <tr>
+          <td><strong>${a.userName}</strong></td>
+          <td>${a.type}</td>
+          <td>${a.dateTime}</td>
+          <td>${a.location}</td>
+          <td>
+            ${clipStore[a.id]
+              ? `<button class="btn btn-primary btn-sm" onclick="viewAttendanceClip('${a.id}')">▶ Play Clip</button>`
+              : `<span style="font-size:11px; color:var(--muted);">${a.videoStatus || "No Video"}</span>`}
+          </td>
+        </tr>
+      `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No login/logout attendance logs yet.</td></tr>`;
+
+      document.getElementById("rxBody").innerHTML = state.prescriptions.map(r => `
+        <tr>
+          <td><strong>${r.customerName}</strong></td>
+          <td>${r.phone || "-"}</td>
+          <td>${r.odSph || "-"} / ${r.odCyl || "-"} (${r.odAxis || "-"})</td>
+          <td>${r.osSph || "-"} / ${r.osCyl || "-"} (${r.osAxis || "-"})</td>
+          <td>${r.lensType || "-"}</td>
+          <td>${r.doctor || "-"}</td>
+        </tr>
+      `).join("") || `<tr><td colspan="6" style="color:var(--muted);">No prescriptions saved yet.</td></tr>`;
+
+      document.getElementById("staffBody").innerHTML = state.users.map(u => {
+        const isActive = u.active !== false;
+        const pwDisplay = state.showPasswords ? u.password : "••••••";
+        return `
+        <tr>
+          <td><strong>${u.name}</strong></td>
+          <td>${u.phone}</td>
+          <td><span class="badge ${u.role === 'owner' ? 'badge-owner' : 'badge-emp'}">${u.role}</span></td>
+          <td>${pwDisplay}</td>
+          <td><span class="badge ${isActive ? 'badge-paid' : 'badge-inactive'}">${isActive ? 'Active' : 'Inactive'}</span></td>
+          <td>
+            ${u.role === 'owner'
+              ? '<span style="font-size:11px; color:var(--muted);">Protected</span>'
+              : `<div class="action-group">
+                   <button class="btn btn-outline btn-sm" onclick="openEditEmp('${u.id}')">Edit</button>
+                   <button class="btn ${isActive ? 'btn-gold' : 'btn-success'} btn-sm" onclick="toggleEmpStatus('${u.id}')">${isActive ? 'Disable' : 'Enable'}</button>
+                   <button class="btn btn-danger btn-sm" onclick="removeEmployee('${u.id}')">Remove</button>
+                 </div>`
+            }
+          </td>
+        </tr>`;
+      }).join("");
+    }
+
+    loadLocal();
+    startClock();
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

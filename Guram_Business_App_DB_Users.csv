@@ -1,0 +1,4 @@
+id,name,phone,password,role,active
+OWN-1,Dr. G.N. Patil,9241008571,0857112345,owner,true
+OWN-2,Suresh,9886030311,3031112345,owner,true
+EMP-1,Dhanalakshmi,9611160251,1234,employee,true
